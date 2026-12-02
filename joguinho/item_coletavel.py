@@ -1,65 +1,34 @@
-import pygame, os
 import math
+from pathlib import Path
+
+import pygame
+
+
+RECURSOS_ITENS = {
+    "arma": ("arma-batman.png", (255, 215, 0)),
+    "armadura": ("armadura-batman.jpg", (255, 100, 100)),
+    "lâminas": ("laminas-batman.png", (100, 200, 255)),
+}
+
 
 class ItemColetavel(pygame.sprite.Sprite):
     def __init__(self, x, y, tipo):
         super().__init__()
-        
-        diretorio_atual = os.path.dirname(__file__)
+        nome_arquivo, cor = RECURSOS_ITENS[tipo]
+        caminho_imagem = Path(__file__).with_name("assets") / nome_arquivo
+        tamanho = (30, 30)
 
-        if tipo == "arma":
-            caminho_imagem = os.path.join(diretorio_atual, 'assets', 'arma-batman.png')
-        elif tipo == "armadura":
-            caminho_imagem = os.path.join(diretorio_atual, 'assets', 'armadura-batman.png')
-        else:
-            caminho_imagem = os.path.join(diretorio_atual, 'assets', 'laminas-batman.png')
-            
         try:
-            self.image = pygame.image.load(caminho_imagem).convert_alpha()
-            self.image = pygame.transform.scale(self.image, (30, 30)) 
+            imagem = pygame.image.load(str(caminho_imagem)).convert_alpha()
+            self.image = pygame.transform.scale(imagem, tamanho)
         except (pygame.error, FileNotFoundError):
-            self.image = pygame.Surface((30, 30))
-            self.image.fill((255, 215, 0) if tipo == "arma" else (50, 205, 50))
+            self.image = pygame.Surface(tamanho)
+            self.image.fill(cor)
 
         self.rect = self.image.get_rect(topleft=(x, y))
         self.tipo = tipo
-        
         self.y_inicial = y
         self.tempo = 0
-
-    def update(self):
-        self.tempo += 0.1
-        self.rect.y = self.y_inicial + math.sin(self.tempo) * 5
-
-
-import os
-import pygame
-import math
-import random
-
-class ItemColetavel(pygame.sprite.Sprite):
-    def __init__(self, x, y, tipo="evidencia"):
-        super().__init__()
-        
-        diretorio_atual = os.path.dirname(__file__)
-        
-        imagens_possiveis = ['arma-batman.png', 'armadura-batman.jpg', 'laminas-batman.png']
-        
-        nome_arquivo = random.choice(imagens_possiveis)
-        caminho_imagem = os.path.join(diretorio_atual, 'assets', nome_arquivo)
-            
-        try:
-            self.image = pygame.image.load(caminho_imagem).convert_alpha()
-            self.image = pygame.transform.scale(self.image, (30, 30))
-        except (pygame.error, FileNotFoundError):
-            self.image = pygame.Surface((30, 30))
-            self.image.fill(random.choice([(255, 215, 0), (255, 100, 100), (100, 200, 255)]))
-
-        self.rect = self.image.get_rect(topleft=(x, y))
-        self.tipo = tipo
-        
-        self.y_inicial = y
-        self.tempo = random.randint(0, 10)
 
     def update(self):
         self.tempo += 0.1

@@ -1,0 +1,175 @@
+RELATÓRIO TÉCNICO
+BATMAN 2D - O RESGATE DE GOTHAM
+
+1. Visão geral
+
+O jogo foi desenvolvido em Python com PyGame. A partida começa com Bruce
+procurando três itens em Gotham e enfrentando um obstáculo explosivo. Ao
+completar a coleta, ele se transforma no Batman e inicia o duelo com o
+Coringa. Para executar o jogo a partir da raiz do projeto, use o comando
+python joguinho/main.py em um ambiente com PyGame instalado.
+
+2. Classes do jogo
+
+Batman (batman.py)
+
+Representa o personagem controlado pelo jogador nas duas fases. A instância
+começa como Bruce, com 100 pontos de vida. O método update() lê as teclas de
+movimento, aplica a gravidade e resolve as colisões horizontais e verticais
+com os blocos sólidos do mapa. O método pular() inicia o salto quando o
+personagem está apoiado no chão. atualizar_animacao() escolhe a imagem de
+repouso, caminhada, corrida, salto ou pouso de acordo com o estado atual.
+
+transformar() troca as animações pelas do Batman, ajusta o retângulo de
+colisão e preserva a vida e a posição dos pés. Depois da transformação,
+iniciar_ataque() pode iniciar um tiro ou um lançamento de lâmina.
+atualizar_ataque() acompanha os quadros da ação e chama disparar() quando
+chega à pose de lançamento. desenhar() alinha a imagem aos pés do
+personagem, inclusive quando o quadro da animação é maior que o retângulo
+usado para colisões.
+
+Coringa (coringa.py)
+
+Representa o inimigo do duelo. Ele começa com 100 pontos de vida e
+patrulha uma faixa definida em torno de sua posição inicial no mapa.
+patrulhar() alterna a direção nos limites da faixa e passa da caminhada
+para a corrida quando o jogador se aproxima. update() controla o
+intervalo entre ataques, e animar_ataque() vira o Coringa para o lado
+em que o Batman está. A classe alterna um arremesso de faca e um tiro
+comum. atirar() cria o projétil no momento correspondente da animação.
+
+Catwoman (catwoman.py)
+
+Representa a Mulher-Gato pilotando uma moto na cena de vitória. A classe
+carrega catwoman-motorcycle.png, ajusta o tamanho da imagem e escolhe o
+lado de entrada com base na posição do Batman. update() usa o tempo
+decorrido para fazer a moto entrar de fora da tela, desacelerar e
+estacionar. A entrada dura 1,2 segundo.
+
+ItemColetavel (item_coletavel.py)
+
+Representa uma arma, uma armadura ou um conjunto de lâminas. Cada tipo
+tem sua própria imagem e uma cor de reserva caso a imagem falhe ao
+carregar. A classe cria um sprite de 30 por 30 pixels e guarda sua
+posição original. update() usa uma função seno para fazer o item
+oscilar levemente na vertical enquanto está disponível para coleta.
+
+GerenciadorItens (gerenciador.py)
+
+Cria um ItemColetavel para cada item indicado no mapa e reúne os sprites
+em um grupo do PyGame. atualizar() anima o grupo, detecta o contato com
+o jogador usando pygame.sprite.spritecollide() e remove os itens
+coletados. O método devolve a quantidade coletada naquele quadro e
+marca todos_coletados quando o grupo fica vazio. desenhar() exibe os
+itens restantes, e itens_restantes() informa quantos ainda estão no
+cenário.
+
+Mapa (mapa.py)
+
+Lê mapa.txt em UTF-8 e transforma suas linhas em uma matriz retangular
+de caracteres. O mapa atual tem 24 linhas e 32 colunas. Cada célula
+representa um quadrado de 25 pixels, o que resulta em uma janela de
+800 por 600 pixels. Para obter a posição de uma célula, a classe
+multiplica a coluna pelo tamanho do bloco para calcular x e a linha
+pelo mesmo tamanho para calcular y.
+
+Os símbolos = e # geram retângulos sólidos, que desenhar() usa para
+montar o terreno da fase. O personagem e os projéteis consultam esses
+mesmos retângulos para detectar colisões. Os demais marcadores da
+matriz indicam o que aparece e onde aparece.
+
+  .     Espaço vazio
+  = #   Blocos sólidos
+  B C   Posições iniciais de Bruce e do Coringa
+  A R L Posições da arma, da armadura e das lâminas
+  T O   Posições possíveis da lixeira e do ônibus
+
+Projetil (projetil.py)
+
+É usado pelos ataques do Batman e do Coringa. Um projétil pode ser
+representado por um retângulo colorido ou por uma imagem, como a faca
+ou a lâmina. update() desloca o projétil horizontalmente e o retira
+do grupo quando ele sai da janela ou atinge um bloco sólido. A
+detecção de acertos nos personagens e o cálculo do dano ocorrem em
+main.py.
+
+ObstaculoExplosivo (obstaculo_explosivo.py)
+
+Representa tanto a lixeira quanto o ônibus. Cada instância tem uma
+área de ativação e uma área de impacto. A aproximação de Bruce inicia
+uma contagem de 0,55 segundo e faz o contorno piscar. No instante da
+explosão, atualizar() verifica a colisão com a área de impacto e zera
+a vida do personagem se ele estiver dentro dela. A verificação
+funciona dos dois lados do obstáculo. Bruce pode escapar recuando ou
+pulando para fora da área antes da explosão.
+
+desenhar() exibe o obstáculo com o aviso quando a contagem começa
+e substitui a imagem pelo efeito da explosão quando ela acontece.
+O efeito dura 0,36 segundo e desaparece à medida que a transparência
+aumenta. Cada obstáculo explode uma vez por partida.
+
+3. Módulos de apoio às animações
+
+animacao_sprites.py recorta as poses das folhas de sprites, torna
+transparentes os pixels de fundo e ajusta cada quadro para o tamanho
+usado no jogo. Também espelha as imagens para que os personagens
+possam aparecer de frente para a esquerda ou para a direita.
+
+animacao_bruce.py, animacao_batman.py e animacao_coringa.py indicam
+as regiões das folhas de sprites que correspondem a cada ação.
+animacao_batman.py também prepara a imagem da lâmina lançada pelo
+Batman. Os quadros carregados são guardados em memória para serem
+reutilizados em novas partidas.
+
+4. Funcionamento do main.py
+
+Inicialização e criação da partida
+
+main.py inicializa o PyGame, carrega a matriz de mapa.txt e define o
+tamanho da janela com base nela. Também prepara as duas imagens de
+fundo, os textos da interface e os grupos de sprites. nova_partida()
+cria Bruce e os três itens nas posições do mapa. A função sorteia
+se haverá uma lixeira ou um ônibus e escolhe uma das posições que
+correspondem ao tipo sorteado.
+
+Entrada e atualização dos quadros
+
+O laço principal usa pygame.time.Clock para limitar o jogo a 60
+quadros por segundo e medir o intervalo entre quadros. A/D e as setas
+controlam o deslocamento horizontal. Shift ativa a corrida e
+Espaço inicia o salto. F dispara a arma e G lança a lâmina na fase
+do Batman. O laço também recebe o clique do botão de reinício e o
+evento de fechamento da janela.
+
+Da coleta ao duelo
+
+A cada quadro, o programa atualiza o jogador e seus projéteis,
+verifica o obstáculo e processa a coleta se o personagem estiver
+vivo. Cada item coletado vale 100 pontos. Quando o último item é
+recolhido, o programa chama transformar(), retira o obstáculo da
+fase e coloca o Coringa na posição indicada pelo mapa. O fundo da
+coleta, gotham.webp, dá lugar a gotham-city.jpg durante o duelo.
+
+Combate, vitória e derrota
+
+Durante o duelo, main.py verifica se os projéteis de cada lado
+atingiram o adversário. Uma colisão com os projéteis do Coringa
+reduz a vida do Batman em 20 pontos. Cada projétil do Batman que
+atinge o Coringa também causa 20 pontos de dano. Se o Coringa
+chega a zero de vida e o Batman está vivo, o jogo soma 500 pontos,
+mostra VITÓRIA, PARABÉNS! no centro da tela e inicia a chegada
+da Mulher-Gato. A vitória com os três itens vale 800 pontos ao todo.
+
+A derrota ocorre quando a vida do jogador chega a zero. Se a
+causa for uma explosão, o efeito termina antes de aparecer a tela
+de Fim de jogo. Essa tela mostra o placar final e o botão Reiniciar
+jogo. Ao clicar nele, o jogador volta como Bruce, com 100 pontos de
+vida e placar zerado. Os itens são repostos, o obstáculo é sorteado
+novamente e os sprites do duelo são removidos.
+
+Desenho da tela
+
+Ao final de cada quadro, main.py desenha o fundo da fase, os blocos
+da matriz, os sprites e a interface. A interface mostra a vida do
+jogador, os pontos, os comandos disponíveis e, durante o duelo, a
+vida do Coringa. pygame.display.flip() apresenta o quadro pronto.

@@ -1,21 +1,12 @@
-import random
 import pygame
 from item_coletavel import ItemColetavel
 
 class GerenciadorItens:
-    def __init__(self, largura):
+    def __init__(self, itens_do_mapa):
         self.grupo_itens = pygame.sprite.Group()
         self.todos_coletados = False
-        self.largura = largura
-        locais_possiveis = [
-            (300, 450), (400, 380), (500, 450), 
-            (600, 280), (700, 350), (200, 320)
-        ]
-        
-        locais_escolhidos = random.sample(locais_possiveis, 3)
-        
-        for x, y in locais_escolhidos:
-            self.grupo_itens.add(ItemColetavel(x, y, "evidencia"))
+        for tipo, x, y in itens_do_mapa:
+            self.grupo_itens.add(ItemColetavel(x, y, tipo))
 
     def atualizar(self, batman):
 
@@ -24,11 +15,13 @@ class GerenciadorItens:
         itens_coletados = pygame.sprite.spritecollide(batman, self.grupo_itens, True)
         
         for item in itens_coletados:
-            print(f"{item.tipo} coletada! Restam: {len(self.grupo_itens)}")
+            print(f"Item coletado ({item.tipo}). Restam {len(self.grupo_itens)}.")
 
         if len(self.grupo_itens) == 0 and not self.todos_coletados:
             self.todos_coletados = True
             print("Todas as evidências coletadas! Coringa liberado!")
+
+        return len(itens_coletados)
 
     def desenhar(self, tela):
         self.grupo_itens.draw(tela)
